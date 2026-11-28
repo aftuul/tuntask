@@ -1,0 +1,395 @@
+{
+  "info": {
+    "name": "TunTask REST API v1",
+    "description": "Koleksi endpoint REST API aplikasi manajemen tugas akademik mahasiswa TunTask (Laravel 11 + Sanctum, WIB UTC+7).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Autentikasi",
+      "item": [
+        {
+          "name": "API-01 Register Akun",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dhiya Rahma Azifah\",\n  \"email\": \"dhiya@tuntask.test\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}"
+            },
+            "url": "{{base_url}}/register"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"message\": \"Pendaftaran akun berhasil\",\n  \"data\": {\n    \"user\": {\n      \"id\": 2,\n      \"name\": \"Dhiya Rahma Azifah\",\n      \"email\": \"dhiya@tuntask.test\",\n      \"created_at\": \"2026-11-28T19:00:00+07:00\",\n      \"updated_at\": \"2026-11-28T19:00:00+07:00\"\n    },\n    \"token\": \"1|example_sanctum_token\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "API-02 Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@tuntask.test\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{base_url}}/login"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"Login berhasil\",\n  \"data\": {\n    \"user\": {\n      \"id\": 1,\n      \"name\": \"Afifatul Ukhrowiyah\",\n      \"email\": \"demo@tuntask.test\",\n      \"created_at\": \"2026-11-28T18:50:00+07:00\",\n      \"updated_at\": \"2026-11-28T18:50:00+07:00\"\n    },\n    \"token\": \"2|example_sanctum_token\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "status": "Unauthorized",
+              "code": 401,
+              "body": "{\n  \"message\": \"Email atau password salah.\"\n}"
+            },
+            {
+              "name": "429 Too Many Requests",
+              "status": "Too Many Requests",
+              "code": 429,
+              "body": "{\n  \"message\": \"Terlalu banyak percobaan login gagal. Silakan coba lagi dalam 60 detik.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "API-03 Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/logout"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"Logout berhasil\",\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "API-04 Profil Pengguna (Me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/me"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"Data pengguna berhasil diambil\",\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Afifatul Ukhrowiyah\",\n    \"email\": \"demo@tuntask.test\",\n    \"created_at\": \"2026-11-28T18:50:00+07:00\",\n    \"updated_at\": \"2026-11-28T18:50:00+07:00\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Mata Kuliah (Courses)",
+      "item": [
+        {
+          "name": "API-05 Daftar Mata Kuliah",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/courses"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"Daftar mata kuliah berhasil diambil\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"user_id\": 1,\n      \"name\": \"Basis Data Lanjut\",\n      \"tasks_count\": 3,\n      \"completed_tasks_count\": 1,\n      \"overdue_tasks_count\": 1,\n      \"created_at\": \"2026-11-28T18:50:00+07:00\",\n      \"updated_at\": \"2026-11-28T18:50:00+07:00\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "API-06 Tambah Mata Kuliah",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Interaksi Manusia dan Komputer\"\n}"
+            },
+            "url": "{{base_url}}/courses"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"message\": \"Mata kuliah berhasil ditambahkan\",\n  \"data\": {\n    \"id\": 6,\n    \"user_id\": 1,\n    \"name\": \"Interaksi Manusia dan Komputer\",\n    \"tasks_count\": 0,\n    \"created_at\": \"2026-11-28T19:01:00+07:00\",\n    \"updated_at\": \"2026-11-28T19:01:00+07:00\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "API-07 Detail Mata Kuliah",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/courses/1"
+          }
+        },
+        {
+          "name": "API-08 Perbarui Mata Kuliah",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Basis Data Terdistribusi\"\n}"
+            },
+            "url": "{{base_url}}/courses/1"
+          }
+        },
+        {
+          "name": "API-09 Hapus Mata Kuliah",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/courses/1"
+          },
+          "response": [
+            {
+              "name": "422 Masih Punya Tugas",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "body": "{\n  \"message\": \"Mata kuliah tidak dapat dihapus karena masih memiliki tugas terkait. Hapus atau pindahkan tugas terlebih dahulu.\",\n  \"errors\": {\n    \"course\": [\n      \"Mata kuliah masih memiliki tugas terkait.\"\n    ]\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Tugas (Tasks)",
+      "item": [
+        {
+          "name": "API-10 & API-17..22 Daftar Tugas (Filter, Sort, Paginasi)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tasks?course_id=1&priority=tinggi&status=sedang_dikerjakan&deadline_from=2026-11-01&deadline_to=2026-12-31&sort_by=deadline&sort_order=asc&page=1&per_page=20",
+              "host": ["{{base_url}}"],
+              "path": ["tasks"],
+              "query": [
+                { "key": "course_id", "value": "1" },
+                { "key": "priority", "value": "tinggi" },
+                { "key": "status", "value": "sedang_dikerjakan" },
+                { "key": "deadline_from", "value": "2026-11-01" },
+                { "key": "deadline_to", "value": "2026-12-31" },
+                { "key": "sort_by", "value": "deadline" },
+                { "key": "sort_order", "value": "asc" },
+                { "key": "page", "value": "1" },
+                { "key": "per_page", "value": "20" }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"Daftar tugas berhasil diambil\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"user_id\": 1,\n      \"course_id\": 1,\n      \"course\": {\n        \"id\": 1,\n        \"name\": \"Basis Data Lanjut\"\n      },\n      \"title\": \"Perancangan ERD & Normalisasi 3NF\",\n      \"description\": \"Menyusun diagram relasi antar entitas.\",\n      \"deadline\": \"2026-11-26T23:59:00+07:00\",\n      \"priority\": \"tinggi\",\n      \"status\": \"belum_dimulai\",\n      \"progress\": 0,\n      \"is_overdue\": true,\n      \"created_at\": \"2026-11-28T18:50:00+07:00\",\n      \"updated_at\": \"2026-11-28T18:50:00+07:00\"\n    }\n  ],\n  \"meta\": {\n    \"current_page\": 1,\n    \"last_page\": 1,\n    \"per_page\": 20,\n    \"total\": 1,\n    \"from\": 1,\n    \"to\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "API-11 Tambah Tugas Baru",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"course_id\": 1,\n  \"title\": \"Membuat Laporan Praktikum\",\n  \"description\": \"Laporan praktikum basis data modul 4\",\n  \"deadline\": \"2026-12-10T23:59:00+07:00\",\n  \"priority\": \"tinggi\"\n}"
+            },
+            "url": "{{base_url}}/tasks"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"message\": \"Tugas berhasil ditambahkan\",\n  \"data\": {\n    \"id\": 13,\n    \"user_id\": 1,\n    \"course_id\": 1,\n    \"course\": { \"id\": 1, \"name\": \"Basis Data Lanjut\" },\n    \"title\": \"Membuat Laporan Praktikum\",\n    \"description\": \"Laporan praktikum basis data modul 4\",\n    \"deadline\": \"2026-12-10T23:59:00+07:00\",\n    \"priority\": \"tinggi\",\n    \"status\": \"belum_dimulai\",\n    \"progress\": 0,\n    \"is_overdue\": false\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "API-12 Detail Tugas",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/tasks/1"
+          }
+        },
+        {
+          "name": "API-13 Perbarui Detail Tugas",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"course_id\": 1,\n  \"title\": \"Membuat Laporan Praktikum (Revisi)\",\n  \"description\": \"Revisi bab 2 dan 3\",\n  \"deadline\": \"2026-12-12T23:59:00+07:00\",\n  \"priority\": \"sedang\"\n}"
+            },
+            "url": "{{base_url}}/tasks/1"
+          }
+        },
+        {
+          "name": "API-14 Hapus Tugas",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/tasks/1"
+          }
+        },
+        {
+          "name": "API-15 Perbarui Status & Progres Tugas",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"sedang_dikerjakan\",\n  \"progress\": 50\n}"
+            },
+            "url": "{{base_url}}/tasks/1/progress"
+          },
+          "response": [
+            {
+              "name": "422 Progres Tidak Konsisten",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "body": "{\n  \"message\": \"Validasi gagal\",\n  \"errors\": {\n    \"progress\": [\n      \"Progres harus antara 1% hingga 99% untuk status sedang_dikerjakan.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "API-16 Daftar Tugas Terlambat",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/tasks/overdue"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Dashboard & Statistik",
+      "item": [
+        {
+          "name": "API-23 Dashboard Ringkasan",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/dashboard"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"Ringkasan dashboard berhasil diambil\",\n  \"data\": {\n    \"total\": 12,\n    \"belum_dimulai\": 4,\n    \"sedang_dikerjakan\": 5,\n    \"selesai\": 3,\n    \"terlambat\": 2,\n    \"nearest_tasks\": []\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "API-24 Statistik Penyelesaian",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/statistics"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"Statistik penyelesaian tugas berhasil diambil\",\n  \"data\": {\n    \"total\": 12,\n    \"belum_dimulai\": 4,\n    \"sedang_dikerjakan\": 5,\n    \"selesai\": 3,\n    \"terlambat\": 2,\n    \"completion_percentage\": 25.0,\n    \"by_priority\": {\n      \"tinggi\": 5,\n      \"sedang\": 4,\n      \"rendah\": 3\n    },\n    \"by_course\": [],\n    \"weekly_deadlines\": []\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
