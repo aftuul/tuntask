@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TunTask — Aplikasi manajemen tugas akademik mahasiswa dengan papan Kanban interaktif, skala prioritas, dan tenggat waktu WIB." />
+  <meta property="og:title" content="TunTask — Manajemen Tugas Akademik Mahasiswa" />
+  <meta property="og:description" content="Kelola tugas kuliah, mata kuliah, progres, dan tenggat waktu WIB lebih terstruktur." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <title>TunTask — Manajemen Tugas Akademik Mahasiswa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -184,7 +189,8 @@
       <!-- Panel Kanan: Formulir Masuk & Daftar Akun -->
       <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
         <div class="max-w-md w-full mx-auto">
-          <!-- Banner Akun Demo -->
+          @unless (app()->isProduction())
+          <!-- Banner Akun Demo (Hanya tampil di non-production) -->
           <div class="mb-6 p-4 rounded-2xl bg-cyanbrand-50/70 border border-cyanbrand-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <span class="text-[11px] font-bold uppercase tracking-wider text-cyanbrand-700 block">Akun Demo Seeder</span>
@@ -194,6 +200,7 @@
               Masuk Demo
             </button>
           </div>
+          @endunless
 
           <!-- Switcher Tab Login / Register -->
           <div class="flex items-center gap-6 border-b border-slate-200 mb-6" role="tablist">
@@ -216,7 +223,7 @@
 
             <div>
               <label for="login-email" class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Email <span class="text-red-500">*</span></label>
-              <input id="login-email" type="email" value="demo@tuntask.test" placeholder="nama@kampus.ac.id" required
+              <input id="login-email" type="email" value="{{ app()->isProduction() ? '' : 'demo@tuntask.test' }}" placeholder="nama@kampus.ac.id" required
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:border-cyanbrand-500 focus:ring-2 focus:ring-cyanbrand-500/20 outline-none transition" />
               <p id="err-login-email" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
             </div>
@@ -226,7 +233,7 @@
                 <label for="login-password" class="text-xs font-semibold text-slate-700">Kata Sandi <span class="text-red-500">*</span></label>
                 <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="text-xs text-cyanbrand-600 hover:text-cyanbrand-700 font-medium cursor-pointer">Tampilkan</button>
               </div>
-              <input id="login-password" type="password" value="password123" placeholder="Minimal 8 karakter" required
+              <input id="login-password" type="password" value="{{ app()->isProduction() ? '' : 'password123' }}" placeholder="Minimal 8 karakter" required
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:border-cyanbrand-500 focus:ring-2 focus:ring-cyanbrand-500/20 outline-none transition" />
               <p id="err-login-password" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
             </div>
