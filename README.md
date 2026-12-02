@@ -101,6 +101,42 @@ tuntask/
 
 ---
 
+## 2A. Menjalankan Pengujian
+
+### Prasyarat
+- PHP 8.2+ & Composer (untuk Feature Test PHPUnit dengan SQLite `:memory:`).
+- Node.js 18+ (untuk Unit Test JS berbasis `node:test` tanpa dependensi tambahan).
+- Server Laravel aktif di `http://127.0.0.1:8000` dengan database MySQL ter-migrate (untuk Playwright E2E).
+
+### 1. Feature Test Backend (PHPUnit)
+```bash
+php artisan test
+```
+Menjalankan seluruh skenario autentikasi, CRUD mata kuliah & tugas, aturan status–progres, isolasi data, filter/sort/paginasi, dashboard/statistik, serta pengujian idempotensi (`IdempotencyTest`).
+
+### 2. Unit Test Frontend (Node `node:test`)
+```bash
+npm run test:unit
+```
+Menjalankan unit test pada `tests/js/` untuk `offlineStore`, `apiClient`, `taskRepository`, dan `generateIdempotencyKey` menggunakan stub `localStorage`, `navigator.onLine`, dan `fetch`.
+
+### 3. End-to-End Test (Playwright)
+Pastikan backend berjalan di `http://127.0.0.1:8000` (`php artisan serve`), lalu jalankan:
+```bash
+npm run test:e2e
+```
+Anda dapat meng-override target URL melalui environment variable `BASE_URL`, misalnya:
+```bash
+BASE_URL=http://127.0.0.1:8080 npm run test:e2e
+```
+
+### Cara Membaca Hasil
+- **PHPUnit:** Menampilkan daftar test `PASS`/`FAIL` per kelas beserta jumlah total `Tests` dan `assertions`.
+- **Node Test:** Menampilkan tanda `✔` untuk tiap test yang lulus atau `✖` jika gagal, diikuti ringkasan `pass`/`fail`.
+- **Playwright:** Menampilkan status tiap skenario (`✓` lulus, `✘` gagal) beserta waktu eksekusi. Jika gagal, Playwright menyimpan trace pada retry pertama di `test-results/`.
+
+---
+
 ## 3. Catatan Deploy (Produksi / Shared Hosting)
 
 - Arahkan *Document Root* domain ke folder `public/`.
