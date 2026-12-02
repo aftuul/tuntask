@@ -9,9 +9,9 @@ return [
 
     'allowed_origins_patterns' => [],
 
-    'allowed_headers' => ['Accept', 'Authorization', 'Content-Type', 'X-Requested-With'],
+    'allowed_headers' => ['Accept', 'Authorization', 'Content-Type', 'X-Requested-With', 'Idempotency-Key'],
 
-    'exposed_headers' => [],
+    'exposed_headers' => ['X-Idempotency-Replayed'],
 
     'max_age' => 0,
 

@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CourseController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\TaskController;
+use App\Http\Middleware\HandleIdempotency;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -12,8 +13,8 @@ Route::prefix('v1')->group(function () {
         ->middleware('throttle:10,1');
     Route::post('/login', [AuthController::class, 'login']);
 
-    // Endpoint Terproteksi Sanctum Bearer Token
-    Route::middleware('auth:sanctum')->group(function () {
+    // Endpoint Terproteksi Sanctum Bearer Token + Idempotency-Key untuk mutasi
+    Route::middleware(['auth:sanctum', HandleIdempotency::class])->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/me', [AuthController::class, 'me']);
 

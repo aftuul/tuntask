@@ -211,4 +211,31 @@ class TaskTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('data.0.id', $tLow->id);
     }
+
+    public function test_idempotency_key_prevents_duplicate_task_creation(): void
+    {
+        $user = User::factory()->create();
+        $course = Course::factory()->create(['user_id' => $user->id]);
+        Sanctum::actingAs($user);
+
+        $key = '550e8400-e29b-41d4-a716-446655440000';
+        $payload = [
+            'course_id' => $course->id,
+            'title' => 'Tugas Idempoten',
+            'deadline' => '2026-12-10T23:59:00+07:00',
+            'priority' => 'tinggi',
+        ];
+
+        $first = $this->withHeader('Idempotency-Key', $key)
+            ->postJson('/api/v1/tasks', $payload)
+            ->assertStatus(201);
+
+        $second = $this->withHeader('Idempotency-Key', $key)
+            ->postJson('/api/v1/tasks', $payload)
+            ->assertStatus(201)
+            ->assertHeader('X-Idempotency-Replayed', 'true');
+
+        $this->assertSame($first->json('data.id'), $second->json('data.id'));
+        $this->assertDatabaseCount('tasks', 1);
+    }
 }

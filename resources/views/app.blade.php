@@ -579,6 +579,6 @@
     </div>
   </div>
 
-  <script src="{{ asset('js/tuntask.js') }}"></script>
+  <script type="module" src="{{ asset('js/main.js') }}"></script>
 </body>
 </html>
