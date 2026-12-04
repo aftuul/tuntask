@@ -14,6 +14,8 @@ class TaskResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $authUserId = $request->user()?->id;
+
         return [
             'id' => $this->id,
             'user_id' => $this->user_id,
@@ -31,6 +33,12 @@ class TaskResource extends JsonResource
             'status' => $this->status,
             'progress' => (int) $this->progress,
             'is_overdue' => $this->is_overdue,
+            'invite_code' => $this->when($this->user_id === $authUserId, $this->invite_code),
+            'my_role' => $this->user_id === $authUserId ? 'owner' : 'member',
+            'members_count' => $this->whenCounted('members'),
+            'subtasks_count' => $this->whenCounted('subtasks'),
+            'members' => TaskMemberResource::collection($this->whenLoaded('members')),
+            'subtasks' => SubtaskResource::collection($this->whenLoaded('subtasks')),
             'created_at' => $this->created_at?->copy()->setTimezone('Asia/Jakarta')->toIso8601String(),
             'updated_at' => $this->updated_at?->copy()->setTimezone('Asia/Jakarta')->toIso8601String(),
         ];

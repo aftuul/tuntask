@@ -9,6 +9,7 @@ use App\Http\Requests\UpdateTaskProgressRequest;
 use App\Http\Requests\UpdateTaskRequest;
 use App\Http\Resources\TaskResource;
 use App\Models\Task;
+use App\Services\GamificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -17,14 +18,19 @@ use Illuminate\Support\Facades\Gate;
 
 class TaskController extends Controller
 {
+    public function __construct(private readonly GamificationService $gamification)
+    {
+    }
+
     /**
      * API-10 & API-17..22: Menampilkan daftar tugas dengan filter, sorting, dan paginasi.
      */
     public function index(TaskFilterRequest $request): JsonResponse
     {
         $query = Task::query()
-            ->ownedBy($request->user()->id)
-            ->with('course');
+            ->accessibleBy($request->user()->id)
+            ->with(['course', 'members.user', 'subtasks.assignee'])
+            ->withCount(['members', 'subtasks']);
 
         if ($request->filled('course_id')) {
             $query->where('course_id', $request->integer('course_id'));
@@ -98,8 +104,9 @@ class TaskController extends Controller
     public function overdue(Request $request): JsonResponse
     {
         $tasks = Task::query()
-            ->ownedBy($request->user()->id)
-            ->with('course')
+            ->accessibleBy($request->user()->id)
+            ->with(['course', 'members.user', 'subtasks.assignee'])
+            ->withCount(['members', 'subtasks'])
             ->overdue()
             ->orderBy('deadline', 'asc')
             ->orderBy('id', 'asc')
@@ -120,12 +127,18 @@ class TaskController extends Controller
      */
     public function store(StoreTaskRequest $request): JsonResponse
     {
+        $user = $request->user();
+        $activeTasksBefore = Task::query()
+            ->accessibleBy($user->id)
+            ->where('status', '!=', 'selesai')
+            ->count();
+
         $deadline = Carbon::parse($request->string('deadline')->toString(), 'Asia/Jakarta')
             ->setTimezone('Asia/Jakarta');
 
-        $task = DB::transaction(function () use ($request, $deadline) {
+        $task = DB::transaction(function () use ($request, $user, $deadline) {
             return Task::query()->create([
-                'user_id' => $request->user()->id,
+                'user_id' => $user->id,
                 'course_id' => $request->integer('course_id'),
                 'title' => $request->string('title')->trim()->toString(),
                 'description' => $request->filled('description')
@@ -138,7 +151,9 @@ class TaskController extends Controller
             ]);
         });
 
-        $task->load('course');
+        $this->gamification->recordTaskCreated($user, $task, $activeTasksBefore);
+
+        $task->load(['course', 'members.user', 'subtasks.assignee'])->loadCount(['members', 'subtasks']);
 
         return response()->json([
             'message' => 'Tugas berhasil ditambahkan',
@@ -153,7 +168,7 @@ class TaskController extends Controller
     {
         Gate::authorize('view', $task);
 
-        $task->load('course');
+        $task->load(['course', 'members.user', 'subtasks.assignee'])->loadCount(['members', 'subtasks']);
 
         return response()->json([
             'message' => 'Detail tugas berhasil diambil',
@@ -196,16 +211,44 @@ class TaskController extends Controller
      */
     public function updateProgress(UpdateTaskProgressRequest $request, Task $task): JsonResponse
     {
-        Gate::authorize('update', $task);
+        Gate::authorize('updateProgress', $task);
 
-        DB::transaction(function () use ($request, $task) {
+        if ($task->subtasks()->exists()) {
+            return response()->json([
+                'message' => 'Progres tugas kelompok dihitung otomatis dari rata-rata sub-tugas.',
+                'errors' => [
+                    'progress' => ['Perbarui progres melalui sub-tugas masing-masing anggota.'],
+                ],
+            ], 422);
+        }
+
+        $user = $request->user();
+        $oldProgress = (int) $task->progress;
+        $newProgress = $request->integer('progress');
+        $newStatus = $request->string('status')->toString();
+
+        $activeTasksBefore = Task::query()
+            ->accessibleBy($user->id)
+            ->where('status', '!=', 'selesai')
+            ->count();
+
+        DB::transaction(function () use ($task, $newStatus, $newProgress) {
             $task->update([
-                'status' => $request->string('status')->toString(),
-                'progress' => $request->integer('progress'),
+                'status' => $newStatus,
+                'progress' => $newProgress,
             ]);
         });
 
-        $task->load('course');
+        $this->gamification->recordProgressOrCompletion(
+            $user,
+            $task,
+            $oldProgress,
+            $newProgress,
+            $newStatus,
+            $activeTasksBefore
+        );
+
+        $task->load(['course', 'members.user', 'subtasks.assignee'])->loadCount(['members', 'subtasks']);
 
         return response()->json([
             'message' => 'Progres tugas berhasil diperbarui',

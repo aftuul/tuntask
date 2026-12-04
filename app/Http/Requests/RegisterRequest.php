@@ -16,6 +16,7 @@ class RegisterRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s]+$/'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];
     }
@@ -29,6 +30,8 @@ class RegisterRequest extends FormRequest
             'email.email' => 'Format alamat email tidak valid.',
             'email.max' => 'Alamat email maksimal 255 karakter.',
             'email.unique' => 'Alamat email sudah terdaftar.',
+            'phone.max' => 'Nomor WhatsApp maksimal 20 karakter.',
+            'phone.regex' => 'Format nomor WhatsApp hanya boleh berisi angka, spasi, +, atau -.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak sesuai.',

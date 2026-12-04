@@ -112,4 +112,48 @@ class AuthTest extends TestCase
             ->assertStatus(401)
             ->assertJsonStructure(['message']);
     }
+
+    public function test_user_can_get_profile_and_update_account_settings(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Mahasiswa Lama',
+            'email' => 'profil@tuntask.test',
+            'password' => Hash::make('password123'),
+            'phone' => null,
+        ]);
+
+        $this->actingAs($user, 'sanctum')
+            ->getJson('/api/v1/profile')
+            ->assertStatus(200)
+            ->assertJsonPath('data.user.email', 'profil@tuntask.test')
+            ->assertJsonPath('data.groups', []);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/v1/me', [
+                'name' => 'Mahasiswa Baru',
+                'phone' => '081234567890',
+            ])
+            ->assertStatus(200)
+            ->assertJsonPath('data.name', 'Mahasiswa Baru')
+            ->assertJsonPath('data.phone', '081234567890');
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/v1/me', [
+                'name' => 'Mahasiswa Baru',
+                'current_password' => 'salah123',
+                'password' => 'passwordbaru123',
+                'password_confirmation' => 'passwordbaru123',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['current_password']);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/v1/me', [
+                'name' => 'Mahasiswa Baru',
+                'current_password' => 'password123',
+                'password' => 'passwordbaru123',
+                'password_confirmation' => 'passwordbaru123',
+            ])
+            ->assertStatus(200);
+    }
 }

@@ -20,7 +20,7 @@ class DashboardController extends Controller
         $userId = $request->user()->id;
         $nowWib = Carbon::now('Asia/Jakarta');
 
-        $baseQuery = Task::query()->ownedBy($userId);
+        $baseQuery = Task::query()->accessibleBy($userId);
 
         $total = (clone $baseQuery)->count();
         $belumDimulai = (clone $baseQuery)->where('status', 'belum_dimulai')->count();
@@ -32,7 +32,7 @@ class DashboardController extends Controller
             ->count();
 
         $nearestTasks = Task::query()
-            ->ownedBy($userId)
+            ->accessibleBy($userId)
             ->with('course')
             ->where('status', '!=', 'selesai')
             ->orderBy('deadline', 'asc')
@@ -62,7 +62,7 @@ class DashboardController extends Controller
         $nowWib = Carbon::now('Asia/Jakarta');
 
         $tasks = Task::query()
-            ->ownedBy($userId)
+            ->accessibleBy($userId)
             ->with('course')
             ->get();
 

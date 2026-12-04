@@ -21,17 +21,23 @@ export const appState = {
   isSyncing: false,
   isRefreshing: false,
 
-  sidebarSection: 'tugas', // 'beranda' | 'tugas' | 'matkul' | 'statistik'
+  sidebarSection: 'beranda', // 'beranda' | 'tugas' | 'matkul' | 'statistik'
   taskSubTab: 'papan',     // 'papan' | 'daftar' | 'ringkasan' | 'kalender'
+  drawerTab: 'progres',    // 'progres' | 'tim'
+  profileTab: 'info',      // 'info' | 'grup' | 'pengaturan'
   selectedTaskId: null,
   drawerOpen: false,
+  notificationsOpen: false,
   sidebarCollapsed: false,
   dateRangeOpen: false,
   draggedTaskId: null,
 
-  // Referensi cepat untuk sidebar badge & dropdown modal
+  // Referensi cepat untuk sidebar badge, header & dropdown modal
   courses: [],
   statistics: null,
+  gamification: null,
+  reminders: { unread_count: 0, items: [] },
+  profileData: null,
 
   // UiState lengkap per layar baca
   screens: {

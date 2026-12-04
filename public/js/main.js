@@ -17,6 +17,9 @@ import { appState, subscribeState, notifyStateChange, setScreenState } from './s
 import { authRepository } from './repositories/authRepository.js';
 import { courseRepository } from './repositories/courseRepository.js';
 import { taskRepository } from './repositories/taskRepository.js';
+import { gamificationRepository } from './repositories/gamificationRepository.js';
+import { collaborationRepository } from './repositories/collaborationRepository.js';
+import { reminderRepository } from './repositories/reminderRepository.js';
 import {
   showToast,
   openModal,
@@ -27,7 +30,7 @@ import {
   showChartTooltip,
   hideChartTooltip,
 } from './ui/components.js';
-import { renderMainWorkspace, renderTaskDetailDrawer } from './ui/views.js';
+import { renderMainWorkspace, renderTaskDetailDrawer, renderGamificationModalBody, renderProfileModalBody } from './ui/views.js';
 
 // Hubungkan callback render setiap kali state berubah
 subscribeState((state) => {
@@ -193,6 +196,20 @@ async function loadAllScreens({ isRefresh = false } = {}) {
         }
       }
     })(),
+
+    // 5. Gamifikasi & Notifikasi Pengingat In-App
+    (async () => {
+      try {
+        const [gamRes, remRes] = await Promise.all([
+          gamificationRepository.fetchGamification(userId),
+          reminderRepository.fetchReminders(userId),
+        ]);
+        appState.gamification = gamRes.data;
+        appState.reminders = remRes.data || { unread_count: 0, items: [] };
+      } catch {
+        // Abaikan jika gagal memuat gamifikasi/notifikasi agar layar utama tetap tampil
+      }
+    })(),
   ]);
 
   appState.isRefreshing = false;
@@ -355,6 +372,7 @@ async function handleLoginSubmit(e) {
   try {
     const data = await authRepository.login(email, password);
     appState.user = data.user;
+    appState.sidebarSection = 'beranda';
     showToast('success', 'Berhasil Masuk', `Selamat datang kembali, ${data.user.name}!`);
     await enterMainWorkspace();
   } catch (err) {
@@ -381,12 +399,13 @@ async function handleDemoLogin() {
 
 async function handleRegisterSubmit(e) {
   e.preventDefault();
-  hideFieldErrors(['err-reg-name', 'err-reg-email', 'err-reg-password', 'err-reg-password-confirm']);
+  hideFieldErrors(['err-reg-name', 'err-reg-email', 'err-reg-phone', 'err-reg-password', 'err-reg-password-confirm']);
   document.getElementById('register-alert')?.classList.add('hidden');
 
   const btn = document.getElementById('btn-submit-register');
   const name = document.getElementById('reg-name').value.trim();
   const email = document.getElementById('reg-email').value.trim();
+  const phone = document.getElementById('reg-phone')?.value.trim() || '';
   const password = document.getElementById('reg-password').value;
   const password_confirmation = document.getElementById('reg-password-confirm').value;
 
@@ -394,14 +413,16 @@ async function handleRegisterSubmit(e) {
   btn.textContent = 'Mendaftarkan...';
 
   try {
-    const data = await authRepository.register({ name, email, password, password_confirmation });
+    const data = await authRepository.register({ name, email, phone, password, password_confirmation });
     appState.user = data.user;
+    appState.sidebarSection = 'beranda';
     showToast('success', 'Pendaftaran Berhasil', `Selamat datang, ${data.user.name}!`);
     await enterMainWorkspace();
   } catch (err) {
     if (err.status === 422 && err.payload?.errors) {
       if (err.payload.errors.name) showFieldError('err-reg-name', err.payload.errors.name[0]);
       if (err.payload.errors.email) showFieldError('err-reg-email', err.payload.errors.email[0]);
+      if (err.payload.errors.phone) showFieldError('err-reg-phone', err.payload.errors.phone[0]);
       if (err.payload.errors.password) showFieldError('err-reg-password', err.payload.errors.password[0]);
       if (err.payload.errors.password_confirmation) showFieldError('err-reg-password-confirm', err.payload.errors.password_confirmation[0]);
     } else {
@@ -875,6 +896,9 @@ async function handleCourseSubmit(e) {
       showToast('success', idVal ? 'Mata Kuliah Diperbarui' : 'Mata Kuliah Ditambahkan', `"${name}" berhasil disimpan.`);
       await refreshCurrentScreen();
     }
+    if (!document.getElementById('profile-modal')?.classList.contains('hidden')) {
+      renderProfileModalBody(appState);
+    }
   } catch (err) {
     if (err.status === 422 && err.payload?.errors?.name) {
       showFieldError('err-course-name', err.payload.errors.name[0]);
@@ -909,11 +933,279 @@ function confirmDeleteCourse(courseId) {
           showToast('success', 'Mata Kuliah Dihapus', `"${course.name}" berhasil dihapus.`);
           await refreshCurrentScreen();
         }
+        if (!document.getElementById('profile-modal')?.classList.contains('hidden')) {
+          renderProfileModalBody(appState);
+        }
       } catch (err) {
         showToast('error', 'Penghapusan Ditolak', err.message);
       }
     },
   });
+}
+
+/**
+ * Handler Kolaborasi Kelompok, Sub-tugas, Pengingat, Notifikasi & Drawer Tab
+ */
+function switchDrawerTab(tab) {
+  appState.drawerTab = tab;
+  notifyStateChange();
+}
+
+function openJoinTaskModal() {
+  hideFieldErrors(['err-join-invite-code']);
+  document.getElementById('join-invite-code').value = '';
+  openModal('join-task-modal');
+}
+
+function openGamificationModal() {
+  renderGamificationModalBody(appState);
+  openModal('gamification-modal');
+}
+
+async function openProfileModal(tab = 'info') {
+  appState.profileTab = tab;
+  renderProfileModalBody(appState);
+  openModal('profile-modal');
+
+  try {
+    const profile = await authRepository.getProfile();
+    appState.profileData = profile;
+    appState.user = profile.user;
+    renderUserHeaderProfile();
+    renderProfileModalBody(appState);
+  } catch {
+    // Tetap tampilkan data user lokal jika gagal memuat daftar grup
+  }
+}
+
+function switchProfileTab(tab) {
+  appState.profileTab = tab;
+  renderProfileModalBody(appState);
+}
+
+function openGroupTaskFromProfile(taskId) {
+  closeModal('profile-modal');
+  appState.selectedTaskId = taskId;
+  appState.drawerOpen = true;
+  appState.drawerTab = 'tim';
+  switchSidebarSection('tugas');
+}
+
+async function handleUpdateProfileSubmit(e) {
+  e.preventDefault();
+  hideFieldErrors(['err-profile-name', 'err-profile-phone', 'err-profile-current-password', 'err-profile-password']);
+
+  const btn = document.getElementById('btn-submit-profile');
+  const name = document.getElementById('profile-name').value.trim();
+  const phone = document.getElementById('profile-phone').value.trim();
+  const current_password = document.getElementById('profile-current-password').value;
+  const password = document.getElementById('profile-new-password').value;
+  const password_confirmation = document.getElementById('profile-new-password-confirm').value;
+
+  const payload = {
+    name,
+    phone: phone || null,
+    ...(password ? { current_password, password, password_confirmation } : {}),
+  };
+
+  btn.disabled = true;
+  btn.textContent = 'Menyimpan...';
+
+  try {
+    const updatedUser = await authRepository.updateProfile(payload);
+    appState.user = updatedUser;
+    if (appState.profileData) {
+      appState.profileData.user = updatedUser;
+    }
+    renderUserHeaderProfile();
+    appState.profileTab = 'info';
+    renderProfileModalBody(appState);
+    showToast('success', 'Profil Diperbarui', 'Pengaturan akun berhasil disimpan.');
+  } catch (err) {
+    if (err.status === 422 && err.payload?.errors) {
+      const errs = err.payload.errors;
+      if (errs.name) showFieldError('err-profile-name', errs.name[0]);
+      if (errs.phone) showFieldError('err-profile-phone', errs.phone[0]);
+      if (errs.current_password) showFieldError('err-profile-current-password', errs.current_password[0]);
+      if (errs.password) showFieldError('err-profile-password', errs.password[0]);
+    } else {
+      showToast('error', 'Gagal Menyimpan Profil', err.message);
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Simpan Pengaturan';
+    }
+  }
+}
+
+async function handleJoinTaskSubmit(e) {
+  e.preventDefault();
+  hideFieldErrors(['err-join-invite-code']);
+  const btn = document.getElementById('btn-submit-join-task');
+  const code = document.getElementById('join-invite-code').value.trim().toUpperCase();
+
+  btn.disabled = true;
+  btn.textContent = 'Memproses...';
+
+  try {
+    const task = await collaborationRepository.joinByCode(code);
+    closeModal('join-task-modal');
+    appState.selectedTaskId = task.id;
+    appState.drawerOpen = true;
+    appState.drawerTab = 'tim';
+    showToast('success', 'Berhasil Bergabung', `Anda telah bergabung pada tugas "${task.title}".`);
+    await refreshCurrentScreen();
+  } catch (err) {
+    if (err.status === 422 && err.payload?.errors?.invite_code) {
+      showFieldError('err-join-invite-code', err.payload.errors.invite_code[0]);
+    } else {
+      showToast('error', 'Gagal Bergabung', err.message);
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Gabung Sekarang';
+  }
+}
+
+async function handleGenerateInviteCode(taskId) {
+  try {
+    const data = await collaborationRepository.generateInviteCode(taskId);
+    showToast('success', 'Kode Undangan Dibuat', `Kode 6 digit: ${data.invite_code}`);
+    await refreshCurrentScreen();
+  } catch (err) {
+    showToast('error', 'Gagal Membuat Kode', err.message);
+  }
+}
+
+async function copyInviteCode(code) {
+  try {
+    await navigator.clipboard.writeText(code);
+    showToast('info', 'Kode Disalin', `Kode undangan ${code} disalin ke clipboard.`);
+  } catch {
+    showToast('info', 'Kode Undangan', `Bagikan kode ini ke grup: ${code}`);
+  }
+}
+
+async function handleInviteMemberSubmit(e, taskId) {
+  e.preventDefault();
+  hideFieldErrors(['err-invite-member']);
+  const input = document.getElementById('invite-member-email');
+  const email = input.value.trim();
+
+  try {
+    await collaborationRepository.inviteMember(taskId, email);
+    input.value = '';
+    showToast('success', 'Anggota Ditambahkan', `${email} berhasil diundang ke tugas kelompok.`);
+    await refreshCurrentScreen();
+  } catch (err) {
+    if (err.status === 422 && err.payload?.errors?.email) {
+      showFieldError('err-invite-member', err.payload.errors.email[0]);
+    } else {
+      showToast('error', 'Gagal Mengundang Anggota', err.message);
+    }
+  }
+}
+
+function handleRemoveMember(taskId, memberUserId) {
+  openConfirmDialog({
+    title: 'Keluarkan Anggota?',
+    message: 'Anggota ini tidak akan lagi memiliki akses ke tugas kelompok ini.',
+    confirmText: 'Ya, Keluarkan',
+    onConfirm: async () => {
+      try {
+        await collaborationRepository.removeMember(taskId, memberUserId);
+        showToast('success', 'Anggota Dikeluarkan', 'Anggota berhasil dihapus dari tim.');
+        await refreshCurrentScreen();
+      } catch (err) {
+        showToast('error', 'Gagal Mengeluarkan Anggota', err.message);
+      }
+    },
+  });
+}
+
+async function handleStoreSubtask(e, taskId) {
+  e.preventDefault();
+  const titleEl = document.getElementById('new-subtask-title');
+  const assigneeEl = document.getElementById('new-subtask-assignee');
+  const title = titleEl.value.trim();
+  const assignee_id = assigneeEl.value ? Number(assigneeEl.value) : null;
+
+  try {
+    await collaborationRepository.storeSubtask(taskId, { title, assignee_id });
+    titleEl.value = '';
+    showToast('success', 'Sub-tugas Ditambahkan', `"${title}" berhasil ditambahkan.`);
+    await refreshCurrentScreen();
+  } catch (err) {
+    showToast('error', 'Gagal Menambah Sub-tugas', err.message);
+  }
+}
+
+async function handleUpdateSubtaskProgress(subtaskId, progress) {
+  try {
+    const res = await collaborationRepository.updateSubtask(subtaskId, { progress });
+    const xpMsg = res.gamification?.xp_gained > 0 ? ` (+${res.gamification.xp_gained} XP)` : '';
+    showToast('success', 'Progres Sub-tugas Disimpan', `Progres diperbarui menjadi ${progress}%${xpMsg}.`);
+    await refreshCurrentScreen();
+  } catch (err) {
+    showToast('error', 'Gagal Memperbarui Sub-tugas', err.message);
+    await refreshCurrentScreen();
+  }
+}
+
+async function handleDeleteSubtask(subtaskId) {
+  try {
+    await collaborationRepository.deleteSubtask(subtaskId);
+    showToast('success', 'Sub-tugas Dihapus', 'Sub-tugas berhasil dihapus.');
+    await refreshCurrentScreen();
+  } catch (err) {
+    showToast('error', 'Gagal Menghapus Sub-tugas', err.message);
+  }
+}
+
+async function handleSendReminder(taskId, recipientId, channel) {
+  try {
+    const res = await reminderRepository.sendReminder(taskId, {
+      recipient_id: recipientId,
+      channel,
+    });
+    if (channel === 'whatsapp' && res.whatsapp_url) {
+      window.open(res.whatsapp_url, '_blank', 'noopener,noreferrer');
+    }
+    showToast('success', 'Pengingat Terkirim', `Pengingat (${channel}) berhasil dikirim.`);
+  } catch (err) {
+    showToast('error', 'Pengingat Ditolak', err.message);
+  }
+}
+
+function toggleNotificationsDropdown() {
+  appState.notificationsOpen = !appState.notificationsOpen;
+  notifyStateChange();
+}
+
+async function handleMarkReminderRead(reminderId, taskId) {
+  try {
+    await reminderRepository.markAsRead(reminderId);
+    appState.notificationsOpen = false;
+    if (taskId) {
+      appState.selectedTaskId = taskId;
+      appState.drawerOpen = true;
+      appState.sidebarSection = 'tugas';
+    }
+    await refreshCurrentScreen();
+  } catch (err) {
+    showToast('error', 'Gagal Memperbarui Notifikasi', err.message);
+  }
+}
+
+async function handleMarkAllRemindersRead() {
+  try {
+    await reminderRepository.markAllAsRead();
+    appState.notificationsOpen = false;
+    await refreshCurrentScreen();
+  } catch (err) {
+    showToast('error', 'Gagal Memperbarui Notifikasi', err.message);
+  }
 }
 
 // Ekspos handler ke global window untuk atribut HTML inline
@@ -926,6 +1218,7 @@ Object.assign(window, {
   confirmLogout,
   switchSidebarSection,
   switchTaskSubTab,
+  switchDrawerTab,
   toggleDesktopSidebar,
   openMobileSidebar,
   closeMobileSidebar,
@@ -955,6 +1248,24 @@ Object.assign(window, {
   openCourseModal,
   handleCourseSubmit,
   confirmDeleteCourse,
+  openJoinTaskModal,
+  openGamificationModal,
+  openProfileModal,
+  switchProfileTab,
+  openGroupTaskFromProfile,
+  handleUpdateProfileSubmit,
+  handleJoinTaskSubmit,
+  handleGenerateInviteCode,
+  copyInviteCode,
+  handleInviteMemberSubmit,
+  handleRemoveMember,
+  handleStoreSubtask,
+  handleUpdateSubtaskProgress,
+  handleDeleteSubtask,
+  handleSendReminder,
+  toggleNotificationsDropdown,
+  handleMarkReminderRead,
+  handleMarkAllRemindersRead,
   closeModal,
   refreshCurrentScreen,
   flushOfflineQueue,

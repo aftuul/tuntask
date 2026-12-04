@@ -20,7 +20,12 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'phone',
         'password',
+        'xp',
+        'current_streak',
+        'longest_streak',
+        'last_productive_date',
     ];
 
     /**
@@ -43,7 +48,56 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'xp' => 'integer',
+            'current_streak' => 'integer',
+            'longest_streak' => 'integer',
+            'last_productive_date' => 'date:Y-m-d',
         ];
+    }
+
+    /**
+     * Log XP milik pengguna.
+     */
+    public function xpLogs(): HasMany
+    {
+        return $this->hasMany(XpLog::class);
+    }
+
+    /**
+     * Keanggotaan tugas kelompok.
+     */
+    public function taskMemberships(): HasMany
+    {
+        return $this->hasMany(TaskMember::class);
+    }
+
+    /**
+     * Pengingat masuk yang diterima pengguna.
+     */
+    public function receivedReminders(): HasMany
+    {
+        return $this->hasMany(Reminder::class, 'recipient_id');
+    }
+
+    /**
+     * Mengonversi nomor HP lokal (0812...) ke format internasional WhatsApp (62812...).
+     */
+    public function normalizedWhatsappNumber(): ?string
+    {
+        if (! $this->phone) {
+            return null;
+        }
+
+        $digits = preg_replace('/\D+/', '', $this->phone);
+        if (! $digits) {
+            return null;
+        }
+
+        if (str_starts_with($digits, '0')) {
+            return '62' . substr($digits, 1);
+        }
+
+        return $digits;
     }
 
     /**

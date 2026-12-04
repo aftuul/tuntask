@@ -265,6 +265,13 @@
               <p id="err-reg-email" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
             </div>
 
+            <div>
+              <label for="reg-phone" class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp <span class="text-slate-400 font-normal">(Opsional, untuk pengingat WA)</span></label>
+              <input id="reg-phone" type="tel" placeholder="Contoh: 081234567890"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 focus:border-cyanbrand-500 outline-none" />
+              <p id="err-reg-phone" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label for="reg-password" class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi (Min. 8) <span class="text-red-500">*</span></label>
@@ -393,7 +400,8 @@
 
         <!-- Profil Mahasiswa Aktif & Keluar -->
         <div class="p-3 border-t border-slate-200/80 bg-[#F8F9FA] space-y-2">
-          <div class="flex items-center gap-2.5 px-2 py-1.5 rounded-xl bg-white border border-slate-200/70">
+          <button type="button" id="sidebar-profile-card" onclick="openProfileModal()" title="Lihat Profil, Grup & Pengaturan Akun"
+            class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-xl bg-white hover:bg-cyanbrand-50/60 border border-slate-200/70 hover:border-cyanbrand-200 text-left transition cursor-pointer">
             <div id="sidebar-user-avatar" class="w-8 h-8 rounded-lg bg-cyanbrand-100 text-cyanbrand-700 font-bold text-xs flex items-center justify-center shrink-0">
               MH
             </div>
@@ -401,7 +409,8 @@
               <p id="sidebar-user-name" class="text-xs font-bold text-slate-900 truncate">Mahasiswa</p>
               <p id="sidebar-user-email" class="text-[10px] text-slate-500 truncate">email@kampus.ac.id</p>
             </div>
-          </div>
+            <svg class="sidebar-label w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
 
           <button type="button" onclick="confirmLogout()" title="Keluar dari Akun"
             class="w-full flex items-center justify-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-red-700 hover:bg-red-50 border border-transparent hover:border-red-200 transition cursor-pointer">
@@ -428,8 +437,29 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-2.5 shrink-0">
-            <div class="relative hidden md:block w-56 lg:w-64">
+          <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <!-- Gamification Pill (Streak & XP) -->
+            <button type="button" id="header-gamification-pill" onclick="openGamificationModal()" title="Lihat Detail Streak Harian & XP Akademik"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100/80 border border-amber-200/80 text-xs font-semibold text-amber-900 transition cursor-pointer">
+              <span id="header-streak-text">🔥 0h</span>
+              <span class="text-amber-300">|</span>
+              <span id="header-xp-text" class="font-mono text-cyanbrand-700">⚡ 0 XP</span>
+            </button>
+
+            <!-- Lonceng Notifikasi Pengingat -->
+            <div class="relative">
+              <button type="button" id="header-bell-btn" onclick="toggleNotificationsDropdown()" aria-label="Notifikasi Pengingat"
+                class="relative w-8 h-8 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                <span id="header-bell-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+              </button>
+
+              <div id="notifications-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-shell z-50 overflow-hidden">
+                <!-- Diisi dinamis oleh JS -->
+              </div>
+            </div>
+
+            <div class="relative hidden md:block w-48 lg:w-56">
               <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
               <input id="quick-search-input" type="search" placeholder="Cari judul tugas..." oninput="handleQuickSearch(this.value)"
                 class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-100/80 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-cyanbrand-500 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition" />
@@ -438,7 +468,7 @@
             <button type="button" onclick="openCourseModal()"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold shadow-2xs transition cursor-pointer">
               <svg class="w-3.5 h-3.5 text-cyanbrand-600" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-              <span>Mata Kuliah</span>
+              <span class="hidden sm:inline">Mata Kuliah</span>
             </button>
           </div>
         </header>
@@ -535,7 +565,7 @@
 
   <!-- MODAL 2: TAMBAH & UBAH MATA KULIAH -->
   <div id="course-modal" role="dialog" aria-modal="true" aria-labelledby="course-modal-title"
-    class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    class="hidden fixed inset-0 z-[55] bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-[22px] border border-slate-200 shadow-shell max-w-md w-full overflow-hidden animate-modal">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <h2 id="course-modal-title" class="text-base font-bold text-slate-900">Tambah Mata Kuliah Baru</h2>
@@ -564,7 +594,7 @@
 
   <!-- MODAL 3: DIALOG KONFIRMASI & PERINGATAN -->
   <div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title"
-    class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    class="hidden fixed inset-0 z-[60] bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-[22px] border border-slate-200 shadow-shell max-w-md w-full p-6 space-y-4 animate-modal">
       <div class="space-y-1.5">
         <h3 id="confirm-modal-title" class="text-base font-bold text-slate-900">Konfirmasi Tindakan</h3>
@@ -575,6 +605,73 @@
           class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">Batal</button>
         <button type="button" id="btn-confirm-proceed"
           class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: GABUNG TUGAS KELOMPOK (KODE 6 DIGIT) -->
+  <div id="join-task-modal" role="dialog" aria-modal="true" aria-labelledby="join-task-modal-title"
+    class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-[22px] border border-slate-200 shadow-shell max-w-md w-full overflow-hidden animate-modal">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 id="join-task-modal-title" class="text-base font-bold text-slate-900">Gabung Tugas Kelompok</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Masukkan kode undangan 6 digit dari ketua kelompok.</p>
+        </div>
+        <button type="button" onclick="closeModal('join-task-modal')" aria-label="Tutup modal gabung"
+          class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition cursor-pointer">&times;</button>
+      </div>
+
+      <form onsubmit="handleJoinTaskSubmit(event)" novalidate class="p-6 space-y-4">
+        <div>
+          <label for="join-invite-code" class="block text-xs font-semibold text-slate-700 mb-1.5">Kode Undangan (6 Digit) <span class="text-red-500">*</span></label>
+          <input id="join-invite-code" type="text" maxlength="6" placeholder="Contoh: AB12CD" required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono uppercase tracking-widest text-slate-900 focus:border-cyanbrand-500 focus:ring-2 focus:ring-cyanbrand-500/20 outline-none transition" />
+          <p id="err-join-invite-code" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+          <button type="button" onclick="closeModal('join-task-modal')"
+            class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">Batal</button>
+          <button type="submit" id="btn-submit-join-task"
+            class="px-5 py-2 rounded-xl bg-cyanbrand-500 hover:bg-cyanbrand-600 disabled:opacity-60 text-white text-xs font-semibold shadow-xs cursor-pointer">Gabung Sekarang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: DETAIL GAMIFIKASI (STREAK, SAFE DAY, XP & RIWAYAT) -->
+  <div id="gamification-modal" role="dialog" aria-modal="true" aria-labelledby="gamification-modal-title"
+    class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-[22px] border border-slate-200 shadow-shell max-w-lg w-full overflow-hidden animate-modal">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 id="gamification-modal-title" class="text-base font-bold text-slate-900">Streak &amp; XP Akademik</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Progres konsistensi belajar Anda (zona waktu WIB).</p>
+        </div>
+        <button type="button" onclick="closeModal('gamification-modal')" aria-label="Tutup modal gamifikasi"
+          class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition cursor-pointer">&times;</button>
+      </div>
+      <div id="gamification-modal-body" class="p-6 max-h-[75vh] overflow-y-auto space-y-4">
+        <!-- Diisi dinamis oleh JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: PROFIL AKUN, GRUP TERGABUNG & PENGATURAN -->
+  <div id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title"
+    class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-[22px] border border-slate-200 shadow-shell max-w-xl w-full overflow-hidden animate-modal">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 id="profile-modal-title" class="text-base font-bold text-slate-900">Profil &amp; Pengaturan Akun</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Informasi akun, grup tugas, mata kuliah, pengaturan, dan panduan FAQ.</p>
+        </div>
+        <button type="button" onclick="closeModal('profile-modal')" aria-label="Tutup modal profil"
+          class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition cursor-pointer">&times;</button>
+      </div>
+      <div id="profile-modal-body" class="p-6 max-h-[78vh] overflow-y-auto space-y-4">
+        <!-- Diisi dinamis oleh JS -->
       </div>
     </div>
   </div>

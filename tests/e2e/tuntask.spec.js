@@ -125,6 +125,7 @@ test.describe.serial('TunTask E2E Scenarios', () => {
     createdCourseId = (await courseRes.json()).data.id;
 
     await loginViaUI(page);
+    await expect(page.locator('#center-workspace')).toContainText('Daftar Tugas Masih Kosong');
     await page.getByRole('button', { name: 'Buat Tugas', exact: true }).click();
     await expect(page.locator('#task-modal')).toBeVisible();
 
@@ -135,9 +136,22 @@ test.describe.serial('TunTask E2E Scenarios', () => {
     await expect(page.locator('#err-task-title')).toContainText('wajib diisi');
   });
 
-  test('5 & 6. Offline lalu tulis -> antrean tampil; online lagi -> tersinkron dengan Idempotency-Key', async ({ page, context }) => {
+  test('5. Offline lalu tulis: context.setOffline(true), tambah tugas -> toast dan spanduk antrean tampil', async ({ page, context }) => {
     await loginViaUI(page);
     await expect(page.locator('#center-workspace')).toContainText('Daftar Tugas Masih Kosong');
+
+    await context.setOffline(true);
+    await page.getByRole('button', { name: 'Buat Tugas', exact: true }).click();
+    await page.fill('#task-title', 'Tugas Offline E2E');
+    await page.click('#btn-submit-task');
+
+    await expect(page.locator('#toast-container')).toContainText('Disimpan ke Antrean Offline');
+    await expect(page.locator('#center-workspace')).toContainText('menunggu sinkronisasi');
+    await context.setOffline(false);
+  });
+
+  test('6. Online lagi: antrean tersinkron, tugas muncul di daftar, dan POST /tasks membawa Idempotency-Key', async ({ page, context }) => {
+    await loginViaUI(page);
 
     const postTaskRequests = [];
     page.on('request', (req) => {
@@ -149,16 +163,13 @@ test.describe.serial('TunTask E2E Scenarios', () => {
       }
     });
 
-    // 5. Offline lalu tambah tugas
+    // Buat tugas saat offline di sesi ini, lalu kembali online untuk memicu sinkronisasi
     await context.setOffline(true);
     await page.getByRole('button', { name: 'Buat Tugas', exact: true }).click();
     await page.fill('#task-title', 'Tugas Offline E2E');
     await page.click('#btn-submit-task');
-
-    await expect(page.locator('#toast-container')).toContainText('Disimpan ke Antrean Offline');
     await expect(page.locator('#center-workspace')).toContainText('menunggu sinkronisasi');
 
-    // 6. Kembali online -> antrean tersinkron otomatis & membawa Idempotency-Key
     const syncResponsePromise = page.waitForResponse(
       (res) => res.url().includes('/api/v1/tasks') && res.request().method() === 'POST' && res.status() === 201
     );
@@ -170,18 +181,20 @@ test.describe.serial('TunTask E2E Scenarios', () => {
     expect(postTaskRequests[0].idempotencyKey).toBeTruthy();
   });
 
-  test('7. Cache baca: muat saat online, lalu offline + reload -> data tetap tampil dengan penanda cache', async ({ page, context }) => {
+  test('7. Cache baca: muat saat online, lalu API offline + reload -> data tetap tampil dengan penanda cache', async ({ page }) => {
     await loginViaUI(page);
     await expect(page.locator('#center-workspace')).toContainText('Tugas Offline E2E');
 
-    await context.setOffline(true);
+    // Simulasikan API tidak dapat dijangkau saat reload (karena app tidak memiliki Service Worker untuk HTML shell)
+    await page.route('**/api/v1/**', async (route) => {
+      await route.abort('internetdisconnected');
+    });
+
     await page.reload({ waitUntil: 'domcontentloaded' });
 
     await expect(page.locator('#main-view')).toBeVisible();
-    await expect(page.locator('#center-workspace')).toContainText('Mode Offline:');
+    await expect(page.locator('#center-workspace')).toContainText('Data Cache:');
     await expect(page.locator('#center-workspace')).toContainText('Tugas Offline E2E');
-
-    await context.setOffline(false);
   });
 
   test('8. Pull-to-refresh dengan emulasi sentuh menarik ke bawah >70px memicu request GET /tasks baru', async ({ browser }) => {

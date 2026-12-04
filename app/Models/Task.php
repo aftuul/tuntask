@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 class Task extends Model
@@ -30,6 +31,7 @@ class Task extends Model
         'priority',
         'status',
         'progress',
+        'invite_code',
     ];
 
     /**
@@ -77,11 +79,46 @@ class Task extends Model
     }
 
     /**
+     * Anggota kolaborasi tugas kelompok.
+     */
+    public function members(): HasMany
+    {
+        return $this->hasMany(TaskMember::class);
+    }
+
+    /**
+     * Sub-tugas yang dibagikan ke anggota (PIC).
+     */
+    public function subtasks(): HasMany
+    {
+        return $this->hasMany(Subtask::class);
+    }
+
+    /**
+     * Riwayat pengingat pada tugas ini.
+     */
+    public function reminders(): HasMany
+    {
+        return $this->hasMany(Reminder::class);
+    }
+
+    /**
      * Scope untuk membatasi query berdasarkan pemilik tugas.
      */
     public function scopeOwnedBy(Builder $query, int $userId): Builder
     {
         return $query->where('user_id', $userId);
+    }
+
+    /**
+     * Scope untuk tugas yang dimiliki atau diikuti sebagai anggota kelompok.
+     */
+    public function scopeAccessibleBy(Builder $query, int $userId): Builder
+    {
+        return $query->where(function (Builder $q) use ($userId) {
+            $q->where('user_id', $userId)
+                ->orWhereHas('members', fn (Builder $m) => $m->where('user_id', $userId));
+        });
     }
 
     /**
