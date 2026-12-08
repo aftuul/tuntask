@@ -20,8 +20,8 @@ class TaskModel {
   final int subtasksCount;
 
   final Map<String, dynamic>? course;
-  final List<Map<String, dynamic>> members;
-  final List<Map<String, dynamic>> subtasks;
+  final List> members;
+  final List> subtasks;
 
   final String? createdAt;
   final String? updatedAt;
@@ -47,6 +47,54 @@ class TaskModel {
     this.createdAt,
     this.updatedAt,
   });
+
+  String get courseTitle => course?['name']?.toString() ?? '';
+
+  double get progressFraction => (progress.clamp(0, 100)) / 100.0;
+
+  TaskModel copyWith({
+    int? id,
+    int? userId,
+    int? courseId,
+    String? title,
+    String? description,
+    String? deadline,
+    String? priority,
+    String? status,
+    int? progress,
+    bool? isOverdue,
+    String? inviteCode,
+    String? myRole,
+    int? membersCount,
+    int? subtasksCount,
+    Map<String, dynamic>? course,
+    List>? members,
+    List>? subtasks,
+    String? createdAt,
+    String? updatedAt,
+  }) {
+    return TaskModel(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      courseId: courseId ?? this.courseId,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      deadline: deadline ?? this.deadline,
+      priority: priority ?? this.priority,
+      status: status ?? this.status,
+      progress: progress ?? this.progress,
+      isOverdue: isOverdue ?? this.isOverdue,
+      inviteCode: inviteCode ?? this.inviteCode,
+      myRole: myRole ?? this.myRole,
+      membersCount: membersCount ?? this.membersCount,
+      subtasksCount: subtasksCount ?? this.subtasksCount,
+      course: course ?? this.course,
+      members: members ?? this.members,
+      subtasks: subtasks ?? this.subtasks,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
 
   // Mengubah JSON Laravel menjadi TaskModel
   factory TaskModel.fromJson(Map<String, dynamic> json) {
@@ -126,12 +174,13 @@ class TaskModel {
     return null;
   }
 
-  static List<Map<String, dynamic>> _toMapList(dynamic value) {
+  static List> _toMapList(dynamic value) {
     if (value is! List) return [];
 
     return value
-        .whereType<Map>()
+        .whereType()
         .map((item) => Map<String, dynamic>.from(item))
         .toList();
   }
 }
+```[cite: 152]
