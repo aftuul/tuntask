@@ -242,3 +242,66 @@ test.describe.serial('TunTask E2E Scenarios', () => {
     }
   });
 });
+
+// ==========================================
+// TAMBAHAN SKENARIO DARI NASYWAA (Tugas 7)
+// ==========================================
+
+test('E2E-11: Pengguna gagal login karena password salah', async ({ page }) => {
+  await page.goto('/');
+  
+  // 1. Tunggu form login muncul
+  await page.locator('#login-email').waitFor({ state: 'visible', timeout: 10000 });
+  
+  // 2. Isi form
+  await page.fill('#login-email', 'demo@tuntask.test');
+  await page.fill('#login-password', 'password_salah_123');
+  
+  // 3. Klik tombol login
+  await page.click('button:has-text("Masuk ke Ruang Kerja TunTask")');
+  
+  // 4. Cek kotak peringatan atas (bukan per-field)
+  // Berdasarkan HTML, kotak ini memiliki ID "login-alert"
+  await expect(page.locator('#login-alert')).toBeVisible({ timeout: 5000 });
+});
+
+test('E2E-12: Pengguna berhasil login dan melihat dashboard', async ({ page }) => {
+  await page.goto('/');
+  
+  // 1. Tunggu form login muncul
+  await page.locator('#login-email').waitFor({ state: 'visible', timeout: 10000 });
+  
+  // 2. Isi form dengan akun demo
+  await page.fill('#login-email', 'demo@tuntask.test');
+  await page.fill('#login-password', 'password123');
+  
+  // 3. Klik tombol login
+  await page.click('button:has-text("Masuk ke Ruang Kerja TunTask")');
+  
+  // 4. Tunggu halaman utama muncul
+  // ID untuk halaman utama adalah #main-view (sesuai file HTML)
+  await expect(page.locator('#main-view')).toBeVisible({ timeout: 10000 });
+});
+
+
+test('E2E-13: Pengguna gagal login karena email belum terdaftar', async ({ page }) => {
+  await page.goto('/');
+
+  // 1. Tunggu form login muncul
+  await page.locator('#login-email').waitFor({
+    state: 'visible',
+    timeout: 10000
+  });
+
+  // 2. Isi form menggunakan email yang tidak terdaftar
+  await page.fill('#login-email', 'pengguna.tidakada@tuntask.test');
+  await page.fill('#login-password', 'password123');
+
+  // 3. Klik tombol login
+  await page.click('button:has-text("Masuk ke Ruang Kerja TunTask")');
+
+  // 4. Pastikan peringatan login muncul
+  await expect(page.locator('#login-alert')).toBeVisible({
+    timeout: 5000
+  });
+});
