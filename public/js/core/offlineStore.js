@@ -28,8 +28,7 @@ export const offlineStore = {
         JSON.stringify({
           data,
           cachedAt: nowWIBISOString(),
-        })
-      );
+        })      );
     } catch {
       // Abaikan jika kuota penyimpanan browser penuh
     }
