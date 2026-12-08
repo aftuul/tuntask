@@ -15,6 +15,24 @@ class UserModel {
     this.updatedAt,
   });
 
+  UserModel copyWith({
+    int? id,
+    String? name,
+    String? email,
+    String? phone,
+    String? createdAt,
+    String? updatedAt,
+  }) {
+    return UserModel(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      email: email ?? this.email,
+      phone: phone ?? this.phone,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
       id: _toInt(json['id']),
@@ -42,3 +60,4 @@ class UserModel {
     return int.tryParse(value?.toString() ?? '') ?? 0;
   }
 }
+```[cite: 153]

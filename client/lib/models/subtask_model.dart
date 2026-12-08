@@ -19,6 +19,28 @@ class SubtaskModel {
     this.updatedAt,
   });
 
+  SubtaskModel copyWith({
+    int? id,
+    int? taskId,
+    int? assigneeId,
+    Map<String, dynamic>? assignee,
+    String? title,
+    int? progress,
+    String? createdAt,
+    String? updatedAt,
+  }) {
+    return SubtaskModel(
+      id: id ?? this.id,
+      taskId: taskId ?? this.taskId,
+      assigneeId: assigneeId ?? this.assigneeId,
+      assignee: assignee ?? this.assignee,
+      title: title ?? this.title,
+      progress: progress ?? this.progress,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
   factory SubtaskModel.fromJson(Map<String, dynamic> json) {
     return SubtaskModel(
       id: _toInt(json['id']),
@@ -59,3 +81,4 @@ class SubtaskModel {
     return null;
   }
 }
+```[cite: 150]

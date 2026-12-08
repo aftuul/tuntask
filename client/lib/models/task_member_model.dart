@@ -15,6 +15,24 @@ class TaskMemberModel {
     this.createdAt,
   });
 
+  TaskMemberModel copyWith({
+    int? id,
+    int? taskId,
+    int? userId,
+    String? role,
+    Map<String, dynamic>? user,
+    String? createdAt,
+  }) {
+    return TaskMemberModel(
+      id: id ?? this.id,
+      taskId: taskId ?? this.taskId,
+      userId: userId ?? this.userId,
+      role: role ?? this.role,
+      user: user ?? this.user,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
   factory TaskMemberModel.fromJson(Map<String, dynamic> json) {
     return TaskMemberModel(
       id: _toInt(json['id']),
@@ -49,3 +67,4 @@ class TaskMemberModel {
     return null;
   }
 }
+```[cite: 151]

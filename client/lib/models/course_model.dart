@@ -19,6 +19,28 @@ class CourseModel {
     this.updatedAt,
   });
 
+  CourseModel copyWith({
+    int? id,
+    int? userId,
+    String? name,
+    int? tasksCount,
+    int? completedTasksCount,
+    int? overdueTasksCount,
+    String? createdAt,
+    String? updatedAt,
+  }) {
+    return CourseModel(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      name: name ?? this.name,
+      tasksCount: tasksCount ?? this.tasksCount,
+      completedTasksCount: completedTasksCount ?? this.completedTasksCount,
+      overdueTasksCount: overdueTasksCount ?? this.overdueTasksCount,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
   // Mengubah JSON Laravel menjadi CourseModel
   factory CourseModel.fromJson(Map<String, dynamic> json) {
     return CourseModel(
@@ -55,3 +77,4 @@ class CourseModel {
     return int.tryParse(value.toString()) ?? 0;
   }
 }
+```[cite: 149]
