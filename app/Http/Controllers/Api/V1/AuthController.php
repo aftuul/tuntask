@@ -155,6 +155,7 @@ class AuthController extends Controller
     {
         $user = $request->user();
 
+        $passwordChanged = false;
         if ($request->filled('password')) {
             if (! Hash::check($request->string('current_password')->toString(), $user->password)) {
                 return response()->json([
@@ -165,11 +166,21 @@ class AuthController extends Controller
                 ], 422);
             }
             $user->password = $request->string('password')->toString();
+            $passwordChanged = true;
         }
 
         $user->name = $request->string('name')->trim()->toString();
         $user->phone = $request->filled('phone') ? $request->string('phone')->trim()->toString() : null;
         $user->save();
+
+        // Cabut semua token sesi perangkat lain jika kata sandi diubah
+        if ($passwordChanged) {
+            $currentToken = $user->currentAccessToken();
+            $currentTokenId = is_object($currentToken) && isset($currentToken->id) ? $currentToken->id : null;
+            $user->tokens()
+                ->when($currentTokenId, fn ($q) => $q->where('id', '!=', $currentTokenId))
+                ->delete();
+        }
 
         return response()->json([
             'message' => 'Pengaturan akun berhasil diperbarui',

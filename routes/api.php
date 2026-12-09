@@ -21,20 +21,24 @@ Route::prefix('v1')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/me', [AuthController::class, 'me']);
         Route::get('/profile', [AuthController::class, 'profile']);
-        Route::put('/me', [AuthController::class, 'updateProfile']);
+        Route::put('/me', [AuthController::class, 'updateProfile'])
+            ->middleware('throttle:10,1');
 
         // Mata Kuliah (Courses)
         Route::apiResource('courses', CourseController::class);
 
         // Tugas (Tasks) - rute statis wajib didaftarkan SEBELUM /tasks/{task}
         Route::get('/tasks/overdue', [TaskController::class, 'overdue']);
-        Route::post('/tasks/join', [CollaborationController::class, 'joinByCode']);
+        Route::post('/tasks/join', [CollaborationController::class, 'joinByCode'])
+            ->middleware('throttle:10,1');
         Route::patch('/tasks/{task}/progress', [TaskController::class, 'updateProgress']);
         Route::apiResource('tasks', TaskController::class);
 
         // Kolaborasi Tugas Kelompok & Sub-tugas
-        Route::post('/tasks/{task}/invite-code', [CollaborationController::class, 'generateInviteCode']);
-        Route::post('/tasks/{task}/members', [CollaborationController::class, 'inviteMember']);
+        Route::post('/tasks/{task}/invite-code', [CollaborationController::class, 'generateInviteCode'])
+            ->middleware('throttle:10,1');
+        Route::post('/tasks/{task}/members', [CollaborationController::class, 'inviteMember'])
+            ->middleware('throttle:15,1');
         Route::delete('/tasks/{task}/members/{user}', [CollaborationController::class, 'removeMember']);
         Route::get('/tasks/{task}/subtasks', [CollaborationController::class, 'subtasks']);
         Route::post('/tasks/{task}/subtasks', [CollaborationController::class, 'storeSubtask']);

@@ -128,90 +128,62 @@
   <!-- ===================================================================== -->
   <!-- VIEW 1: HALAMAN AUTENTIKASI (MASUK & DAFTAR AKUN)                     -->
   <!-- ===================================================================== -->
-  <div id="auth-view" class="hidden min-h-screen bg-[#E9ECEF] flex items-center justify-center p-4 sm:p-6 lg:p-10">
-    <div class="w-full max-w-5xl bg-white rounded-[24px] shadow-shell border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-      <!-- Panel Kiri: Identitas TunTask -->
-      <div class="lg:col-span-5 bg-[#F8F9FA] border-b lg:border-b-0 lg:border-r border-slate-200/80 p-7 sm:p-10 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center gap-3 mb-8">
-            <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-xs">
-              <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
-                <rect x="3" y="3" width="5.5" height="5.5" rx="1.5" />
-                <rect x="11.5" y="3" width="5.5" height="5.5" rx="1.5" />
-                <rect x="3" y="11.5" width="5.5" height="5.5" rx="1.5" />
-                <rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1.5" fill="#0EA5E9" />
-              </svg>
-            </div>
-            <div>
-              <span class="text-xl font-extrabold tracking-tight text-slate-900 block leading-none">TunTask</span>
-              <span class="text-[11px] font-medium text-slate-500 mt-1 block">Ruang Kerja Akademik Mahasiswa</span>
-            </div>
-          </div>
+  <div id="auth-view" class="hidden min-h-screen bg-gradient-to-br from-slate-100 via-sky-50/50 to-slate-200/80 flex items-center justify-center p-4 sm:p-6 lg:p-10 relative overflow-hidden">
+    <!-- Aksen cahaya lembut di latar belakang -->
+    <div class="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-cyanbrand-200/35 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-indigo-200/30 blur-3xl"></div>
 
-          <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-snug mb-3">
-            Kelola Tugas Kuliah Lebih Terstruktur & Tenang
-          </h1>
-          <p class="text-sm text-slate-600 leading-relaxed mb-7">
-            Pusat manajemen tugas kuliah dengan papan Kanban interaktif, pemantauan tenggat waktu berstandar <strong>WIB (UTC+7)</strong>, serta visualisasi progres belajar harian.
-          </p>
+    <div class="relative w-full max-w-4xl bg-white rounded-[28px] shadow-shell border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <!-- Panel Kiri: Visual Minimalis & Modern -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+        <div class="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-cyanbrand-500/20 blur-2xl"></div>
+        <div class="pointer-events-none absolute -bottom-20 -left-16 w-64 h-64 rounded-full bg-sky-400/10 blur-3xl"></div>
 
-          <div class="space-y-3 hidden sm:block">
-            <div class="flex items-start gap-3 p-3 rounded-2xl bg-white border border-slate-200/70 shadow-card">
-              <span class="w-7 h-7 rounded-lg bg-cyanbrand-50 text-cyanbrand-600 flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">01</span>
-              <div>
-                <h2 class="text-xs font-bold text-slate-900">Papan Kanban & Laci Detail Tugas</h2>
-                <p class="text-[11px] text-slate-500 mt-0.5">Pantau tugas Belum Dimulai, Sedang Dikerjakan, dan Selesai beserta cincin progres visual.</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-3 p-3 rounded-2xl bg-white border border-slate-200/70 shadow-card">
-              <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">02</span>
-              <div>
-                <h2 class="text-xs font-bold text-slate-900">Terikat Mata Kuliah & Skala Prioritas</h2>
-                <p class="text-[11px] text-slate-500 mt-0.5">Kelompokkan beban studi dengan indikator prioritas Tinggi, Sedang, dan Rendah.</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-3 p-3 rounded-2xl bg-white border border-slate-200/70 shadow-card">
-              <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">03</span>
-              <div>
-                <h2 class="text-xs font-bold text-slate-900">Visualisasi Beban Studi & Countdown WIB</h2>
-                <p class="text-[11px] text-slate-500 mt-0.5">Pantau grafik kepadatan deadline mingguan, grafik donat progres, dan hitung mundur tenggat.</p>
-              </div>
-            </div>
+        <!-- Logo -->
+        <div class="relative flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 backdrop-blur-xs flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 20 20" fill="currentColor">
+              <rect x="3" y="3" width="5.5" height="5.5" rx="1.5" />
+              <rect x="11.5" y="3" width="5.5" height="5.5" rx="1.5" />
+              <rect x="3" y="11.5" width="5.5" height="5.5" rx="1.5" />
+              <rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1.5" fill="#38BDF8" />
+            </svg>
           </div>
+          <span class="text-xl font-extrabold tracking-tight">TunTask</span>
         </div>
 
-        <div class="mt-8 pt-4 border-t border-slate-200/80 flex items-center justify-between text-[11px] text-slate-500">
-          <span>Manajemen Tugas Mahasiswa</span>
-          <span class="font-mono font-semibold text-slate-700">WIB (UTC+7)</span>
+        <!-- Headline Singkat -->
+        <div class="relative my-10">
+          <h1 class="text-2xl sm:text-[28px] font-bold tracking-tight leading-snug">
+            Satu tempat untuk semua tugas kuliahmu.
+          </h1>
+        </div>
+
+        <!-- Footer Minimal -->
+        <div class="relative flex items-center justify-between text-[11px] text-slate-400">
+          <span>Workspace Akademik</span>
+          <span class="font-mono text-slate-300">WIB (UTC+7)</span>
         </div>
       </div>
 
-      <!-- Panel Kanan: Formulir Masuk & Daftar Akun -->
-      <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
-        <div class="max-w-md w-full mx-auto">
-          @unless (app()->isProduction())
-          <!-- Banner Akun Demo (Hanya tampil di non-production) -->
-          <div class="mb-6 p-4 rounded-2xl bg-cyanbrand-50/70 border border-cyanbrand-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-cyanbrand-700 block">Akun Demo Seeder</span>
-              <p class="text-xs text-slate-700 mt-0.5">Email: <code class="font-mono font-semibold">demo@tuntask.test</code> • Sandi: <code class="font-mono font-semibold">password123</code></p>
-            </div>
-            <button type="button" onclick="handleDemoLogin()" class="px-3.5 py-2 rounded-xl bg-cyanbrand-500 hover:bg-cyanbrand-600 text-white text-xs font-semibold shadow-xs transition cursor-pointer shrink-0">
-              Masuk Demo
-            </button>
-          </div>
-          @endunless
-
-          <!-- Switcher Tab Login / Register -->
-          <div class="flex items-center gap-6 border-b border-slate-200 mb-6" role="tablist">
+      <!-- Panel Kanan: Form Masuk & Daftar -->
+      <div class="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-center">
+        <div class="max-w-sm w-full mx-auto">
+          <!-- Switcher Pill -->
+          <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 border border-slate-200/70 mb-6" role="tablist">
             <button type="button" id="tab-login-btn" role="tab" aria-selected="true" onclick="switchAuthTab('login')"
-              class="pb-3 text-sm font-semibold border-b-2 border-cyanbrand-500 text-slate-900 transition cursor-pointer">
-              Masuk (Login)
+              class="py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-xs transition cursor-pointer">
+              Masuk
             </button>
             <button type="button" id="tab-register-btn" role="tab" aria-selected="false" onclick="switchAuthTab('register')"
-              class="pb-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer">
-              Daftar Akun Baru
+              class="py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 transition cursor-pointer">
+              Daftar
             </button>
+          </div>
+
+          <div class="mb-6">
+            <h2 id="auth-heading" class="text-xl font-bold text-slate-900 tracking-tight">Selamat datang kembali</h2>
+            <p id="auth-subheading" class="text-xs text-slate-500 mt-1">Masuk untuk melanjutkan tugasmu.</p>
           </div>
 
           <!-- FORM MASUK -->
@@ -222,26 +194,25 @@
             </div>
 
             <div>
-              <label for="login-email" class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Email <span class="text-red-500">*</span></label>
-              <input id="login-email" type="email" value="{{ app()->isProduction() ? '' : 'demo@tuntask.test' }}" placeholder="nama@kampus.ac.id" required
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:border-cyanbrand-500 focus:ring-2 focus:ring-cyanbrand-500/20 outline-none transition" />
+              <label for="login-email" class="block text-xs font-semibold text-slate-700 mb-1.5">Email</label>
+              <input id="login-email" type="email" value="" placeholder="nama@kampus.ac.id" autocomplete="email" required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyanbrand-500 focus:ring-2 focus:ring-cyanbrand-500/20 outline-none transition" />
               <p id="err-login-email" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
             </div>
 
             <div>
               <div class="flex items-center justify-between mb-1.5">
-                <label for="login-password" class="text-xs font-semibold text-slate-700">Kata Sandi <span class="text-red-500">*</span></label>
+                <label for="login-password" class="text-xs font-semibold text-slate-700">Kata Sandi</label>
                 <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="text-xs text-cyanbrand-600 hover:text-cyanbrand-700 font-medium cursor-pointer">Tampilkan</button>
               </div>
-              <input id="login-password" type="password" value="{{ app()->isProduction() ? '' : 'password123' }}" placeholder="Minimal 8 karakter" required
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:border-cyanbrand-500 focus:ring-2 focus:ring-cyanbrand-500/20 outline-none transition" />
+              <input id="login-password" type="password" value="" placeholder="Masukkan kata sandi" autocomplete="current-password" required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyanbrand-500 focus:ring-2 focus:ring-cyanbrand-500/20 outline-none transition" />
               <p id="err-login-password" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
             </div>
 
-            <button type="submit" id="btn-submit-login" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-sm font-semibold shadow-xs transition cursor-pointer">
-              Masuk ke Ruang Kerja TunTask
+            <button type="submit" id="btn-submit-login" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-sm font-semibold shadow-xs transition cursor-pointer mt-2">
+              Masuk
             </button>
-            <p class="text-[11px] text-slate-400 text-center">Keamanan akun: Pembatasan otomatis maksimal 5 percobaan gagal per menit.</p>
           </form>
 
           <!-- FORM PENDAFTARAN AKUN BARU -->
@@ -252,43 +223,43 @@
             </div>
 
             <div>
-              <label for="reg-name" class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Mahasiswa <span class="text-red-500">*</span></label>
-              <input id="reg-name" type="text" placeholder="Contoh: Dhiya Rahma Azifah" required
-                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 focus:border-cyanbrand-500 outline-none" />
+              <label for="reg-name" class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+              <input id="reg-name" type="text" placeholder="Nama lengkapmu" autocomplete="name" required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyanbrand-500 focus:ring-2 focus:ring-cyanbrand-500/20 outline-none transition" />
               <p id="err-reg-name" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
             </div>
 
             <div>
-              <label for="reg-email" class="block text-xs font-semibold text-slate-700 mb-1">Alamat Email Unik <span class="text-red-500">*</span></label>
-              <input id="reg-email" type="email" placeholder="Contoh: dhiya@students.kampus.ac.id" required
-                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 focus:border-cyanbrand-500 outline-none" />
+              <label for="reg-email" class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+              <input id="reg-email" type="email" placeholder="nama@kampus.ac.id" autocomplete="email" required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyanbrand-500 focus:ring-2 focus:ring-cyanbrand-500/20 outline-none transition" />
               <p id="err-reg-email" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
             </div>
 
             <div>
-              <label for="reg-phone" class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp <span class="text-slate-400 font-normal">(Opsional, untuk pengingat WA)</span></label>
-              <input id="reg-phone" type="tel" placeholder="Contoh: 081234567890"
-                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 focus:border-cyanbrand-500 outline-none" />
+              <label for="reg-phone" class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp <span class="text-slate-400 font-normal">(opsional)</span></label>
+              <input id="reg-phone" type="tel" placeholder="081234567890" autocomplete="tel"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyanbrand-500 focus:ring-2 focus:ring-cyanbrand-500/20 outline-none transition" />
               <p id="err-reg-phone" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label for="reg-password" class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi (Min. 8) <span class="text-red-500">*</span></label>
-                <input id="reg-password" type="password" placeholder="Min. 8 karakter" required
-                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 focus:border-cyanbrand-500 outline-none" />
+                <label for="reg-password" class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi</label>
+                <input id="reg-password" type="password" placeholder="Min. 8 karakter" autocomplete="new-password" required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyanbrand-500 focus:ring-2 focus:ring-cyanbrand-500/20 outline-none transition" />
                 <p id="err-reg-password" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
               </div>
               <div>
-                <label for="reg-password-confirm" class="block text-xs font-semibold text-slate-700 mb-1">Konfirmasi Sandi <span class="text-red-500">*</span></label>
-                <input id="reg-password-confirm" type="password" placeholder="Ulangi kata sandi" required
-                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 focus:border-cyanbrand-500 outline-none" />
+                <label for="reg-password-confirm" class="block text-xs font-semibold text-slate-700 mb-1">Konfirmasi</label>
+                <input id="reg-password-confirm" type="password" placeholder="Ulangi sandi" autocomplete="new-password" required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyanbrand-500 focus:ring-2 focus:ring-cyanbrand-500/20 outline-none transition" />
                 <p id="err-reg-password-confirm" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
               </div>
             </div>
 
-            <button type="submit" id="btn-submit-register" class="w-full py-2.5 px-4 rounded-xl bg-cyanbrand-500 hover:bg-cyanbrand-600 disabled:opacity-60 text-white text-sm font-semibold shadow-xs transition cursor-pointer">
-              Buat Akun & Masuk
+            <button type="submit" id="btn-submit-register" class="w-full py-2.5 px-4 rounded-xl bg-cyanbrand-500 hover:bg-cyanbrand-600 disabled:opacity-60 text-white text-sm font-semibold shadow-xs transition cursor-pointer mt-1">
+              Buat Akun
             </button>
           </form>
         </div>

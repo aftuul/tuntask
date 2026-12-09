@@ -327,21 +327,31 @@ function switchAuthTab(tab) {
   const regForm = document.getElementById('register-form');
   const tabLogin = document.getElementById('tab-login-btn');
   const tabReg = document.getElementById('tab-register-btn');
+  const heading = document.getElementById('auth-heading');
+  const subheading = document.getElementById('auth-subheading');
 
-  hideFieldErrors(['err-login-email', 'err-login-password', 'err-reg-name', 'err-reg-email', 'err-reg-password', 'err-reg-password-confirm']);
+  hideFieldErrors(['err-login-email', 'err-login-password', 'err-reg-name', 'err-reg-email', 'err-reg-phone', 'err-reg-password', 'err-reg-password-confirm']);
   document.getElementById('login-alert')?.classList.add('hidden');
   document.getElementById('register-alert')?.classList.add('hidden');
 
   if (tab === 'login') {
     loginForm.classList.remove('hidden');
     regForm.classList.add('hidden');
-    tabLogin.className = 'pb-3 text-sm font-semibold border-b-2 border-cyanbrand-500 text-slate-900 transition cursor-pointer';
-    tabReg.className = 'pb-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer';
+    tabLogin.className = 'py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-xs transition cursor-pointer';
+    tabReg.className = 'py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 transition cursor-pointer';
+    tabLogin.setAttribute('aria-selected', 'true');
+    tabReg.setAttribute('aria-selected', 'false');
+    if (heading) heading.textContent = 'Selamat datang kembali';
+    if (subheading) subheading.textContent = 'Masuk untuk melanjutkan tugasmu.';
   } else {
     loginForm.classList.add('hidden');
     regForm.classList.remove('hidden');
-    tabReg.className = 'pb-3 text-sm font-semibold border-b-2 border-cyanbrand-500 text-slate-900 transition cursor-pointer';
-    tabLogin.className = 'pb-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer';
+    tabReg.className = 'py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-xs transition cursor-pointer';
+    tabLogin.className = 'py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 transition cursor-pointer';
+    tabReg.setAttribute('aria-selected', 'true');
+    tabLogin.setAttribute('aria-selected', 'false');
+    if (heading) heading.textContent = 'Buat akun baru';
+    if (subheading) subheading.textContent = 'Mulai atur tugas kuliahmu hari ini.';
   }
 }
 
@@ -386,15 +396,8 @@ async function handleLoginSubmit(e) {
     }
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Masuk ke Ruang Kerja TunTask';
+    btn.textContent = 'Masuk';
   }
-}
-
-async function handleDemoLogin() {
-  document.getElementById('login-email').value = 'demo@tuntask.test';
-  document.getElementById('login-password').value = 'password123';
-  switchAuthTab('login');
-  await handleLoginSubmit(new Event('submit'));
 }
 
 async function handleRegisterSubmit(e) {
@@ -432,7 +435,7 @@ async function handleRegisterSubmit(e) {
     }
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Buat Akun & Masuk';
+    btn.textContent = 'Buat Akun';
   }
 }
 
@@ -1213,7 +1216,6 @@ Object.assign(window, {
   switchAuthTab,
   togglePasswordVisibility,
   handleLoginSubmit,
-  handleDemoLogin,
   handleRegisterSubmit,
   confirmLogout,
   switchSidebarSection,
