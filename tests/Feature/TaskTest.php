@@ -10,10 +10,18 @@ use Illuminate\Support\Carbon;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
+/**
+ * Pengujian fitur manajemen tugas (Task) pada aplikasi Tuntask.
+ * Memastikan operasi CRUD dan hak akses pengguna berjalan sesuai spesifikasi.
+ */
 class TaskTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * Memastikan pembuatan tugas baru selalu menginisialisasi status 'belum_dimulai'
+     * dan progres 0 meskipun klien mengirimkan nilai lain.
+     */
     public function test_create_task_forces_initial_status_belum_dimulai_and_progress_zero(): void
     {
         $user = User::factory()->create();
@@ -36,6 +44,9 @@ class TaskTest extends TestCase
             ->assertJsonPath('data.progress', 0);
     }
 
+    /**
+     * Memastikan pengguna tidak dapat membuat tugas menggunakan mata kuliah milik pengguna lain.
+     */
     public function test_cannot_create_task_with_other_users_course(): void
     {
         $owner = User::factory()->create();
@@ -53,6 +64,9 @@ class TaskTest extends TestCase
             ->assertJsonValidationErrors(['course_id']);
     }
 
+    /**
+     * Memvalidasi aturan konsistensi antara status pengerjaan dan persentase progres tugas.
+     */
     public function test_status_progress_consistency_rules(): void
     {
         $user = User::factory()->create();
@@ -106,6 +120,10 @@ class TaskTest extends TestCase
             ->assertJsonPath('data.progress', 100);
     }
 
+    /**
+     * Memastikan endpoint tugas terlambat (overdue) hanya mengembalikan tugas
+     * yang melewati tenggat waktu dan belum berstatus selesai.
+     */
     public function test_overdue_endpoint_and_is_overdue_flag(): void
     {
         $user = User::factory()->create();
@@ -137,6 +155,10 @@ class TaskTest extends TestCase
             ->assertJsonPath('data.0.is_overdue', true);
     }
 
+    /**
+     * Memastikan isolasi data pengguna sehingga pengguna tidak dapat melihat,
+     * mengubah, atau menghapus tugas milik pengguna lain.
+     */
     public function test_user_cannot_access_other_users_task(): void
     {
         $owner = User::factory()->create();
@@ -163,6 +185,10 @@ class TaskTest extends TestCase
         $this->deleteJson("/api/v1/tasks/{$task->id}")->assertStatus(403);
     }
 
+    /**
+     * Menguji kombinasi fitur penyaringan (filter), pengurutan (sorting),
+     * dan paginasi pada daftar tugas pengguna.
+     */
     public function test_filter_sort_and_pagination_on_tasks_index(): void
     {
         $user = User::factory()->create();
@@ -212,6 +238,10 @@ class TaskTest extends TestCase
             ->assertJsonPath('data.0.id', $tLow->id);
     }
 
+    /**
+     * Memastikan header Idempotency-Key mencegah duplikasi pembuatan tugas
+     * saat permintaan yang sama dikirim ulang.
+     */
     public function test_idempotency_key_prevents_duplicate_task_creation(): void
     {
         $user = User::factory()->create();
@@ -237,5 +267,40 @@ class TaskTest extends TestCase
 
         $this->assertSame($first->json('data.id'), $second->json('data.id'));
         $this->assertDatabaseCount('tasks', 1);
+    }
+
+    /**
+     * Skenario uji baru: Memastikan pemilik tugas dapat memperbarui detail tugas
+     * dan menghapus tugas miliknya sendiri.
+     */
+    public function test_owner_can_update_and_delete_own_task(): void
+    {
+        $user = User::factory()->create();
+        $course = Course::factory()->create(['user_id' => $user->id]);
+        $task = Task::factory()->create([
+            'user_id' => $user->id,
+            'course_id' => $course->id,
+            'title' => 'Judul Awal',
+            'priority' => 'rendah',
+        ]);
+
+        Sanctum::actingAs($user);
+
+        // Pemilik memperbarui tugas
+        $this->putJson("/api/v1/tasks/{$task->id}", [
+            'course_id' => $course->id,
+            'title' => 'Judul Diperbarui',
+            'description' => 'Catatan revisi',
+            'deadline' => '2026-12-15T23:59:00+07:00',
+            'priority' => 'tinggi',
+        ])->assertStatus(200)
+            ->assertJsonPath('data.title', 'Judul Diperbarui')
+            ->assertJsonPath('data.priority', 'tinggi');
+
+        // Pemilik menghapus tugas
+        $this->deleteJson("/api/v1/tasks/{$task->id}")
+            ->assertStatus(200);
+
+        $this->assertDatabaseMissing('tasks', ['id' => $task->id]);
     }
 }
