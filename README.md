@@ -2,6 +2,19 @@
 
 Aplikasi web **TunTask** dibangun menggunakan **Laravel 11 (PHP 8.2+)**, **MySQL**, **Laravel Sanctum (Bearer Token)**, serta antarmuka **Blade + Vanilla JavaScript (`fetch`) + Tailwind CSS CDN** tanpa proses *build* Node/npm sehingga siap di-deploy ke shared hosting.
 
+## Cara Menjalankan Proyek
+1. Clone repositori ini.
+2. Jalankan `composer install` dan `npm install`.
+3. Copy file `.env.example` menjadi `.env`.
+4. Buat database `tuntask` di MySQL.
+5. Jalankan `php artisan key:generate` dan `php artisan migrate --seed`.
+6. Jalankan server dengan `php artisan serve`.
+
+## Akun Demo
+Untuk keperluan pengujian, gunakan akun berikut:
+- **Email:** `demo@tuntask.test`
+- **Password:** `password123`
+
 ---
 
 ## 1. Struktur Folder Utama
