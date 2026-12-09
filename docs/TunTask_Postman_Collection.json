@@ -57,6 +57,31 @@
             },
             "url": "{{base_url}}/login"
           },
+
+          "event": [
+    {
+        "listen": "test",
+        "script": {
+            "type": "text/javascript",
+            "exec": [
+                "pm.test('Login berhasil', function () {",
+                "    pm.response.to.have.status(200);",
+                "});",
+                "",
+                "const data = pm.response.json();",
+                "const token = data.data?.token;",
+                "",
+                "pm.test('Token tersedia', function () {",
+                "    pm.expect(token).to.be.a('string').and.not.empty;",
+                "});",
+                "",
+                "if (token) {",
+                "    pm.collectionVariables.set('token', token);",
+                "}"
+            ]
+        }
+    }
+],
           "response": [
             {
               "name": "200 OK",
